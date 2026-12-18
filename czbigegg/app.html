@@ -295,7 +295,6 @@ footer .btn{margin-bottom:14px}
       <h1><span class="l1">TODO LO QUE</span><span class="l2">VA SALIENDO</span></h1>
       <p class="sub">Los Secretos, Eternos y Divinos que van saliendo en el juego, cada evento por separado y los mensajes de admin. Al momento, en CZ BIG EGG.</p>
       <div class="ciclo">
-        <div class="reloj"><div class="anillo" id="anillo"></div><div><small>PRÓXIMO CICLO</small><b id="cuenta">--:--</b></div></div>
         <div class="stats">
           <div class="st"><b id="s-hoy">0</b><small>HUEVOS HOY</small></div>
           <div class="st"><b id="s-div" style="color:var(--div)">0</b><small>DIVINOS HOY</small></div>
@@ -324,7 +323,7 @@ footer .btn{margin-bottom:14px}
   </nav>
 
   <div class="sec" id="huevos">
-    <h2>HUEVOS <span>EN VIVO</span></h2>
+    <h2>LO QUE VA <span>SALIENDO</span></h2>
     <div class="filtros" id="filtros">
       <button class="f on" data-f="todos" style="--c:#fff">Todos</button>
       <button class="f" data-f="divine" style="--c:var(--div)">Divino</button>
@@ -332,7 +331,7 @@ footer .btn{margin-bottom:14px}
       <button class="f" data-f="secret" style="--c:var(--sec)">Secreto</button>
       <button class="f" data-o="dinero" style="--c:var(--verde)">💰 Más $/s</button>
     </div>
-    <p>Cada 5 minutos sale un ciclo nuevo. Los de hace más de 15 minutos probablemente ya se fueron.</p>
+    <p>Los huevos Secretos, Eternos y Divinos que van saliendo en el juego, del más nuevo al más viejo.</p>
   </div>
   <div class="grid" id="grid"><div class="vacio">Buscando huevos…</div></div>
   <div style="text-align:center;margin-top:18px"><button class="f" id="mas" hidden style="padding:12px 26px">VER MÁS ▾</button></div>
@@ -378,7 +377,7 @@ const ahora=()=>Date.now()/1e3;
 function hace(ts){const s=Math.max(0,ahora()-ts);if(s<60)return"ahora";if(s<3600)return"hace "+Math.floor(s/60)+" min";if(s<86400)return"hace "+Math.floor(s/3600)+" h";return"hace "+Math.floor(s/86400)+" d"}
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
 const dinero=t=>esc(String(t||"").replace(/^~/,"").replace(/\/s$/i,"/s").toUpperCase().replace("/S","/s"));
-const joinBtn=(u,txt="ENTRAR")=>u?`<a class="entrar" href="${esc(u)}" target="_blank" rel="noopener">${txt} ▸</a>`:`<span class="entrar no">${txt}</span>`;
+const joinBtn=()=>"";   /* (2026-12-18) la web es un MOSTRADOR de lo que sale: sin botones para entrar a servidores */
 let D=null,filtro="todos",orden="reciente",lsTab=null,vistos=new Set(),primera=true,sonido=false;
 try{sonido=localStorage.getItem("cz_sonido")==="1"}catch(_){}
 
@@ -427,8 +426,8 @@ function pintar(){
   const m=mejorCiclo(hs);
   if(m){const e=$("#escena"),r=RZ[m.rz];e.style.setProperty("--c",r.hex);
     if($("#h-img").dataset.id!==m.id){$("#h-img").src=IM(m)||ASSETS+"logo_navidad.webp";$("#h-img").dataset.id=m.id;chispas()}
-    $("#ficha").innerHTML=`<div class="rz">★ LO MEJOR DEL ÚLTIMO CICLO · ${r.n}</div><h3>${esc(m.n)}</h3><div class="din">${dinero(m.$)}</div>
-      <div class="meta">📍 ${esc(m.z)} · ⚡ ${esc(m.vel)} · ${hace(m.ts)}</div><div style="margin-top:10px">${joinBtn(m.join,"ENTRAR AL SERVER")}</div>`}
+    $("#ficha").innerHTML=`<div class="rz">★ DESTACADO · ${r.n}</div><h3>${esc(m.n)}</h3><div class="din">${dinero(m.$)}</div>
+      <div class="meta">📍 ${esc(m.z)} · ${hace(m.ts)}</div>`}
   pintarEvento();pintarGrid(hs);pintarAdmin();pintarEventos();pintarLS();
   /* avisos de huevos nuevos */
   const nuevos=hs.filter(h=>!vistos.has(h.id));hs.forEach(h=>vistos.add(h.id));
@@ -458,13 +457,13 @@ function pintarGrid(hs){
   const ult=hs.length?Math.max(...hs.map(h=>h.ts)):0;
   const total=l.length;if(!verTodos)l=l.slice(0,15);
   $("#mas").hidden=verTodos||total<=15;$("#mas").textContent=`VER LOS ${Math.min(total,60)} ▾`;
-  $("#grid").innerHTML=l.length?l.map((h,i)=>{const r=RZ[h.rz],viejo=ahora()-h.ts>900;
-    return`<article class="card ${h.rz}${viejo?" viejo":""}" style="--i:${i%12}">${ult-h.ts<200&&!viejo?'<span class="nuevo">NUEVO</span>':""}
+  $("#grid").innerHTML=l.length?l.map((h,i)=>{const r=RZ[h.rz];
+    return`<article class="card ${h.rz}" style="--i:${i%12}">${ult-h.ts<200?'<span class="nuevo">NUEVO</span>':""}
       <div class="top"><span class="rzp">${r.n}</span><span class="hace" data-ts="${h.ts}">${hace(h.ts)}</span></div>
       <div class="img"><img src="${esc(IM(h))}" alt="" loading="lazy"></div>
       <h3>${esc(h.n)}</h3><div class="z">📍 ${esc(h.z)}</div>
       <div class="fila"><span class="din">${dinero(h.$)}</span>${h.vel?`<span class="vel">⚡ ${esc(h.vel)}</span>`:""}</div>
-      ${viejo?`<span class="entrar">YA PASÓ</span>`:joinBtn(h.join)}</article>`}).join(""):`<div class="vacio">No hay huevos de este tipo todavía.</div>`;
+      </article>`}).join(""):`<div class="vacio">No hay huevos de este tipo todavía.</div>`;
 }
 
 function pintarAdmin(){
@@ -495,7 +494,7 @@ function pintarEventos(){
       <div><div class="evcab">${img}<div><h3>${esc(nom).toUpperCase()}</h3><p>${esc(desc)}</p>
         ${on?`<span class="estado on"><i></i>ACTIVO · TERMINA EN <span data-fin="${u.fin}">${mmss(u.fin-ahora())}</span></span>`
             :`<span class="estado">${u?"ÚLTIMA VEZ: "+hace(u.ts).toUpperCase():"TODAVÍA NO SALE"}</span>`}</div></div>
-        ${u?`<div class="datos">${datos}</div>${extra}${on?`<div style="margin-top:16px">${joinBtn(u.join,"ENTRAR AL EVENTO")}</div>`:""}`
+        ${u?`<div class="datos">${datos}</div>${extra}`
            :`<div class="vacio" style="margin-top:16px">Cuando salga este evento aparece aquí.</div>`}</div>
       <div><h4 style="margin-top:0">VECES HOY</h4><div class="hoyn">${deHoy}</div>
         <h4>ÚLTIMAS VECES</h4><div class="hist">${l.map(e=>`<div class="${ahora()<e.fin?"on":""}"><b>${hora(e.ts)}</b><span>${esc(e.z||"")}</span></div>`).join("")||'<div><span>Sin registros todavía</span></div>'}</div></div>
@@ -530,7 +529,7 @@ const sb=$("#sonido");const ponSon=()=>{sb.textContent=sonido?"🔔":"🔕";sb.c
 sb.onclick=()=>{sonido=!sonido;try{localStorage.setItem("cz_sonido",sonido?"1":"0")}catch(_){}ponSon();if(sonido)pitido()};
 
 /* ── relojes ── */
-setInterval(()=>{const s=ahora(),r=300-(s%300);$("#cuenta").textContent=mmss(r);$("#anillo").style.setProperty("--p",((300-r)/300*100).toFixed(1));
+setInterval(()=>{const s=ahora();
   document.querySelectorAll("[data-fin]").forEach(x=>{const q=+x.dataset.fin-s;x.textContent=q>0?mmss(q):"TERMINÓ"});
   if(Math.floor(s)%15===0)document.querySelectorAll("[data-ts]").forEach(x=>{if(x.dataset.ts)x.textContent=hace(+x.dataset.ts)})},1000);
 cargar();setInterval(cargar,6000);
