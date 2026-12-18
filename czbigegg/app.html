@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CZ BIG EGG · Radar de Steal an Egg</title>
-<meta name="description" content="Huevos Secretos, Eternos y Divinos de Steal an Egg en vivo, eventos y mensajes de admin. CZ BIG EGG.">
+<title>CZ BIG EGG · Lo que va saliendo en Steal an Egg</title>
+<meta name="description" content="Todo lo que va saliendo en Steal an Egg: huevos Secretos, Eternos y Divinos, eventos y mensajes de admin, en vivo. CZ BIG EGG.">
 <meta name="theme-color" content="#04060c">
 <link rel="icon" href="assets/favicon_navidad.png">
 <style>
@@ -261,9 +261,9 @@ footer .btn{margin-bottom:14px}
 <main>
   <section class="heroe">
     <div>
-      <span class="tag">🎄 RADAR EN VIVO · STEAL AN EGG</span>
-      <h1><span class="l1">ROBA EL HUEVO</span><span class="l2">ANTES QUE NADIE</span></h1>
-      <p class="sub">Los Secretos, Eternos y Divinos que van saliendo en el juego, los eventos y los mensajes de admin. Al segundo, directo desde CZ BIG EGG.</p>
+      <span class="tag">🎄 EN VIVO · STEAL AN EGG</span>
+      <h1><span class="l1">TODO LO QUE</span><span class="l2">VA SALIENDO</span></h1>
+      <p class="sub">Los Secretos, Eternos y Divinos que van saliendo en el juego, cada evento por separado y los mensajes de admin. Al momento, en CZ BIG EGG.</p>
       <div class="ciclo">
         <div class="reloj"><div class="anillo" id="anillo"></div><div><small>PRÓXIMO CICLO</small><b id="cuenta">--:--</b></div></div>
         <div class="stats">
@@ -284,7 +284,16 @@ footer .btn{margin-bottom:14px}
 
   <div id="evento"></div>
 
-  <div class="sec">
+  <nav class="nav" id="nav">
+    <a href="#huevos">🥚 Huevos</a>
+    <a href="#ev-butterfly" style="--c:#ff6ec8">🦋 Butterfly Bloom</a>
+    <a href="#ev-tidal" style="--c:#38d6ff">🌊 Tidal Surge</a>
+    <a href="#ev-slick" style="--c:#ff9b1f">🕶️ Slick Rick</a>
+    <a href="#admin-sec">📢 Admin</a>
+    <a href="#ultimo">🕒 Lo último</a>
+  </nav>
+
+  <div class="sec" id="huevos">
     <h2>HUEVOS <span>EN VIVO</span></h2>
     <div class="filtros" id="filtros">
       <button class="f on" data-f="todos" style="--c:#fff">Todos</button>
@@ -298,14 +307,16 @@ footer .btn{margin-bottom:14px}
   <div class="grid" id="grid"><div class="vacio">Buscando huevos…</div></div>
   <div style="text-align:center;margin-top:18px"><button class="f" id="mas" hidden style="padding:12px 26px">VER MÁS ▾</button></div>
 
+  <div class="sec"><h2>EVENTOS <span>DEL JUEGO</span></h2>
+    <p>Cada evento por separado: si está activo ahora, dónde salió, qué trae y las últimas veces que apareció.</p></div>
+  <div id="eventos-sec"></div>
+
   <div class="dos">
-    <div class="panel">
+    <div class="panel" id="admin-sec">
       <h2><span class="ic">📢</span> ADMIN</h2>
       <div id="admin"><div class="vacio">Sin mensajes de admin por ahora.</div></div>
-      <h2 style="margin-top:22px"><span class="ic">🎉</span> EVENTOS</h2>
-      <div class="evs" id="evs"></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="ultimo">
       <h2><span class="ic">🕒</span> LO ÚLTIMO QUE SALIÓ</h2>
       <div class="tabs" id="lstabs"></div>
       <div class="ls" id="ls"><div class="vacio">Cargando…</div></div>
