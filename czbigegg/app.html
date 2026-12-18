@@ -196,6 +196,36 @@ h1 .l2{display:block;background:linear-gradient(90deg,#39ff8a,#d8ff5a 40%,#ffd23
 .li span{font:700 12px Pop;color:var(--mut)}
 .li.fresco{border-color:#39ff8a44;background:#39ff8a0d}
 .li.fresco span{color:var(--verde)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0 4px}
+.nav a{--c:var(--verde);padding:9px 15px;border-radius:99px;font:800 13px Pop;background:#ffffff07;border:1px solid var(--line);transition:.2s}
+.nav a:hover{border-color:var(--c);box-shadow:0 0 16px -4px var(--c);color:#fff;transform:translateY(-2px)}
+#huevos,#admin-sec,#ultimo,.evsec{scroll-margin-top:90px}
+.evsec{--c:#ff6ec8;--c2:#ffd23f;position:relative;border-radius:var(--r);margin-bottom:18px;overflow:hidden;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,#070b16),#070b16 50%,color-mix(in srgb,var(--c2) 10%,#070b16));
+  border:1px solid color-mix(in srgb,var(--c) 40%,transparent);box-shadow:0 20px 50px -30px var(--c)}
+.evsec.activo{box-shadow:0 0 40px -10px var(--c);border-color:var(--c)}
+.evsec .in{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;padding:22px}
+.evcab{display:flex;gap:16px;align-items:center}
+.evcab img,.evcab .emo{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 0 16px var(--c));animation:levita 3.4s ease-in-out infinite;font-size:64px;display:grid;place-items:center}
+.evcab h3{font:clamp(30px,4vw,42px)/1 Luck,Pop;background:linear-gradient(90deg,#fff,var(--c));-webkit-background-clip:text;color:transparent}
+.evcab p{color:#c5cfe6;font-size:14px;margin-top:4px}
+.estado{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:6px 12px;border-radius:99px;font:800 12px Pop;letter-spacing:1px;background:#ffffff0a;border:1px solid var(--line);color:var(--mut)}
+.estado.on{color:var(--verde);border-color:#39ff8a66;background:#39ff8a14}
+.estado.on i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;animation:late 1.2s infinite}
+.datos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
+.dato{padding:10px 12px;border-radius:14px;background:#ffffff07;border:1px solid var(--line)}
+.dato small{display:block;font:800 10px Pop;letter-spacing:1.5px;color:var(--mut)}
+.dato b{font:700 14px Pop}
+.evsec h4{font:800 12px Pop;letter-spacing:2px;color:var(--mut);margin:16px 0 8px}
+.hist{display:grid;gap:6px;max-height:330px;overflow:auto}
+.hist div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:#ffffff06;font-size:13px}
+.hist div b{font-weight:700}
+.hist div span{color:var(--mut);white-space:nowrap}
+.hist div.on{background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.hoyn{font:34px/1 Luck,Pop;color:var(--c)}
+@media (max-width:900px){.evsec .in{grid-template-columns:1fr}}
+@media (max-width:560px){.nav{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:6px}.nav a{white-space:nowrap}
+  .evcab img,.evcab .emo{width:70px;height:70px;font-size:48px}}
 .evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .evc{--c:#ff6ec8;display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:#0b1120;border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
 .evc img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 0 8px var(--c))}
@@ -442,10 +472,31 @@ function pintarAdmin(){
     <div class="t">${x.roblox?"Roblox: "+esc(x.roblox)+" · ":""}${x.alcance?esc(x.alcance)+" · ":""}${hace(x.ts)}</div></div></div>`).join("");
 }
 
+const EVINFO={butterfly:["Butterfly Bloom","Florece un árbol lleno de mariposas con premio garantizado."],
+  tidal:["Tidal Surge","Una ola inunda una zona y trae huevos especiales."],
+  slick:["Slick Rick","Slick Rick aparece por un rato vendiendo cosas."]};
+const hora=ts=>{const d=new Date(ts*1e3),h=new Date();const hh=d.toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"});
+  return d.toDateString()===h.toDateString()?"hoy "+hh:d.toLocaleDateString("es",{day:"numeric",month:"short"})+" "+hh};
 function pintarEventos(){
-  $("#evs").innerHTML=(D.eventos||[]).slice(0,6).map(e=>{const [c,,ico]=EVC[e.tipo]||["#ff6ec8","","🎉"];
-    return`<div class="evc" style="--c:${c}">${e.img?`<img src="${esc(e.img)}" alt="">`:`<span style="font-size:40px">${ico}</span>`}
-    <div><b>${esc(e.n)}</b><small>📍 ${esc(e.z)} · ${ahora()<e.fin?'<span style="color:var(--verde)">ACTIVO</span>':hace(e.ts)}</small></div></div>`}).join("")||`<div class="vacio">Sin eventos recientes.</div>`;
+  const evs=D.eventos||[],tipos=Object.keys(EVINFO).concat([...new Set(evs.map(e=>e.tipo))].filter(t=>!EVINFO[t]));
+  const hoy0=new Date();hoy0.setHours(0,0,0,0);
+  $("#eventos-sec").innerHTML=tipos.map(t=>{
+    const l=evs.filter(e=>e.tipo===t).sort((a,b)=>b.ts-a.ts),u=l[0],[c,c2,ico]=EVC[t]||["#ff6ec8","#ffd23f","🎉"];
+    const [nom,desc]=EVINFO[t]||[(u&&u.n)||t,""],on=u&&ahora()<u.fin,deHoy=l.filter(e=>e.ts*1e3>=hoy0).length;
+    const img=u&&u.img?`<img src="${esc(u.img)}" alt="">`:`<div class="emo">${ico}</div>`;
+    const extra=u&&(u.extra||[]).length?`<h4>${t==="slick"?"VENDE":"HUEVOS QUE PUEDEN SALIR"}</h4><div class="chips">${u.extra.map(x=>
+      `<span class="chip">${IM(x)?`<img src="${esc(IM(x))}" alt="">`:""}${esc(x.n)}${x.pct?` <em>${esc(x.pct)}</em>`:""}${x.$?` <em style="color:var(--verde)">${esc(x.$)}</em>`:""}</span>`).join("")}</div>`:"";
+    const datos=u?[["📍 DÓNDE",u.z],["⚡ VELOCIDAD",u.vel],[t==="butterfly"?"🎁 PREMIO":"ℹ️ INFO",(u.txt||"").replace(/^PREMIO:\s*/,"")],["🕒 EMPEZÓ",hora(u.ts)]]
+      .filter(x=>x[1]).map(x=>`<div class="dato"><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join(""):"";
+    return`<section class="evsec${on?" activo":""}" id="ev-${esc(t)}" style="--c:${c};--c2:${c2}"><div class="in">
+      <div><div class="evcab">${img}<div><h3>${esc(nom).toUpperCase()}</h3><p>${esc(desc)}</p>
+        ${on?`<span class="estado on"><i></i>ACTIVO · TERMINA EN <span data-fin="${u.fin}">${mmss(u.fin-ahora())}</span></span>`
+            :`<span class="estado">${u?"ÚLTIMA VEZ: "+hace(u.ts).toUpperCase():"TODAVÍA NO SALE"}</span>`}</div></div>
+        ${u?`<div class="datos">${datos}</div>${extra}${on?`<div style="margin-top:16px">${joinBtn(u.join,"ENTRAR AL EVENTO")}</div>`:""}`
+           :`<div class="vacio" style="margin-top:16px">Cuando salga este evento aparece aquí.</div>`}</div>
+      <div><h4 style="margin-top:0">VECES HOY</h4><div class="hoyn">${deHoy}</div>
+        <h4>ÚLTIMAS VECES</h4><div class="hist">${l.map(e=>`<div class="${ahora()<e.fin?"on":""}"><b>${hora(e.ts)}</b><span>${esc(e.z||"")}</span></div>`).join("")||'<div><span>Sin registros todavía</span></div>'}</div></div>
+    </div></section>`}).join("");
 }
 
 const LSN={divine:["Divinos","var(--div)"],eternal:["Eternos","var(--ete)"],secret:["Secretos","var(--sec)"],events:["Eventos","#ff6ec8"]};
