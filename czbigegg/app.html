@@ -365,6 +365,9 @@ footer .btn{margin-bottom:14px}
 const REPO="czbigegg/tickets",RAMA="radar-en-vivo",ARCH="czjuego.json";
 const RZ={divine:{n:"DIVINO",c:"var(--div)",hex:"#ffd23f",o:3},eternal:{n:"ETERNO",c:"var(--ete)",hex:"#b06bff",o:2},secret:{n:"SECRETO",c:"var(--sec)",hex:"#ff3b6b",o:1}};
 const EVC={butterfly:["#ff6ec8","#ffd23f","🦋"],tidal:["#38d6ff","#2f6bff","🌊"],slick:["#ff9b1f","#ff2d55","🕶️"]};
+/* íconos animados PROPIOS de CZ BIG EGG para cada evento (los mismos emojis del Discord) */
+const EVICO={butterfly:"1582557399833907240",tidal:"1582557404510425171",slick:"1582557408113467514"};
+const evIco=(t,img)=>EVICO[t]?`https://cdn.discordapp.com/emojis/${EVICO[t]}.gif?size=128&quality=lossless`:img;
 const $=s=>document.querySelector(s);
 /* carpeta assets real (la portada reescribe «assets/» a /tickets/czbigegg/assets/) */
 const ASSETS=new URL("./",document.querySelector('link[rel="icon"]').href).href;
@@ -442,7 +445,7 @@ function pintarEvento(){
   const [c,c2,ico]=EVC[ev.tipo]||["#ff6ec8","#ffd23f","🎉"];
   const extra=(ev.extra||[]).map(x=>`<span class="chip">${IM(x)?`<img src="${esc(IM(x))}" alt="">`:""}${esc(x.n)}${x.pct?` <em>${esc(x.pct)}</em>`:""}</span>`).join("");
   box.innerHTML=`<div class="evento" style="--c:${c};--c2:${c2}"><div class="ev-in">
-    ${ev.img?`<img class="ev-ico" src="${esc(ev.img)}" alt="">`:`<div class="ev-ico" style="font-size:60px;display:grid;place-items:center">${ico}</div>`}
+    ${evIco(ev.tipo,ev.img)?`<img class="ev-ico" src="${esc(evIco(ev.tipo,ev.img))}" alt="">`:`<div class="ev-ico" style="font-size:60px;display:grid;place-items:center">${ico}</div>`}
     <div><div class="ev-k">${ico} EVENTO ACTIVO</div><div class="ev-n">${esc(ev.n).toUpperCase()}</div>
       <div class="ev-d">📍 ${esc(ev.z)}${ev.vel?` · ⚡ ${esc(ev.vel)}`:""}${ev.txt?` · ${esc(ev.txt)}`:""}</div>${extra?`<div class="chips">${extra}</div>`:""}</div>
     <div class="ev-lado"><div class="ev-t"><small>TERMINA EN</small><span data-fin="${ev.fin}">${mmss(ev.fin-ahora())}</span></div>${joinBtn(ev.join)}</div>
@@ -483,7 +486,7 @@ function pintarEventos(){
   $("#eventos-sec").innerHTML=tipos.map(t=>{
     const l=evs.filter(e=>e.tipo===t).sort((a,b)=>b.ts-a.ts),u=l[0],[c,c2,ico]=EVC[t]||["#ff6ec8","#ffd23f","🎉"];
     const [nom,desc]=EVINFO[t]||[(u&&u.n)||t,""],on=u&&ahora()<u.fin,deHoy=l.filter(e=>e.ts*1e3>=hoy0).length;
-    const img=u&&u.img?`<img src="${esc(u.img)}" alt="">`:`<div class="emo">${ico}</div>`;
+    const ii=evIco(t,u&&u.img),img=ii?`<img src="${esc(ii)}" alt="">`:`<div class="emo">${ico}</div>`;
     const extra=u&&(u.extra||[]).length?`<h4>${t==="slick"?"VENDE":"HUEVOS QUE PUEDEN SALIR"}</h4><div class="chips">${u.extra.map(x=>
       `<span class="chip">${IM(x)?`<img src="${esc(IM(x))}" alt="">`:""}${esc(x.n)}${x.pct?` <em>${esc(x.pct)}</em>`:""}${x.$?` <em style="color:var(--verde)">${esc(x.$)}</em>`:""}</span>`).join("")}</div>`:"";
     const datos=u?[["📍 DÓNDE",u.z],["⚡ VELOCIDAD",u.vel],[t==="butterfly"?"🎁 PREMIO":"ℹ️ INFO",(u.txt||"").replace(/^PREMIO:\s*/,"")],["🕒 EMPEZÓ",hora(u.ts)]]
